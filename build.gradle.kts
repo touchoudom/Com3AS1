@@ -22,6 +22,11 @@ dependencies {
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+	
+	//JPA
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	//PostgreSQL
+	runtimeOnly("org.postgresql:postgresql")
 }
 
 tasks.withType<Test> {
