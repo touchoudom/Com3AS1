@@ -3,13 +3,41 @@ services:
     build: .
     ports:
       - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: myspringboot
+      DB_USER: myuser
+      DB_PASSWORD: mypass
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
       - .:/app
       - gradle-cache:/root/.gradle
       - build:/app/build
       - dotgradle:/app/.gradle
 
+  postgres:
+    image: postgres:17
+    container_name: mypostgres_dbms
+    restart: always
+    ports:
+      - "5431:5432"
+    environment:
+      POSTGRES_DB: myspringboot
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d myspringboot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
 volumes:
   gradle-cache:
   build:
   dotgradle:
+  pgdata:
