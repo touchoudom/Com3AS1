@@ -29,6 +29,16 @@ dependencies {
 	//PostgreSQL
 	runtimeOnly("org.postgresql:postgresql")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
+
+	///------------
+	// BCrypt for password hashing
+	implementation("org.springframework.security:spring-security-crypto")
+	// JWT for token-based authentication
+	implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+	runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
+	runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
+
+
 }
 
 tasks.withType<Test> {

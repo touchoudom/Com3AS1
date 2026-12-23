@@ -9,6 +9,8 @@ services:
       DB_NAME: myspringboot
       DB_USER: myuser
       DB_PASSWORD: mypass
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-use-a-32-byte-minimum-key}
+      JWT_EXPIRY: ${JWT_EXPIRY:-86400000}
     depends_on:
       postgres:
         condition: service_healthy
