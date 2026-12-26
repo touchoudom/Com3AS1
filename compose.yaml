@@ -1,6 +1,8 @@
 services:
-  app:
-    build: .
+  springboot:
+    build:
+      context: .
+      target: springboot
     ports:
       - "8080:8080"
     environment:
@@ -9,21 +11,27 @@ services:
       DB_NAME: myspringboot
       DB_USER: myuser
       DB_PASSWORD: mypass
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-use-a-32-byte-minimum-key}
-      JWT_EXPIRY: ${JWT_EXPIRY:-86400000}
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
-      - .:/app
-      - gradle-cache:/root/.gradle
-      - build:/app/build
+      - .:/app # live source code from your machine
+      - gradle-cache:/root/.gradle # keep downloaded dependencies
+      - build:/app/build # container's build output, separate from your machine
       - dotgradle:/app/.gradle
-
+    #App
+  vuejs:
+    build:
+      context: .
+      target: vuejs
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./vueApp:/app # live source code from your machine
+      - node-modules:/app/node_modules # keep installed dependencies
+    #Database
   postgres:
     image: postgres:17
-    container_name: mypostgres_dbms
-    restart: always
     ports:
       - "5431:5432"
     environment:
@@ -31,15 +39,16 @@ services:
       POSTGRES_USER: myuser
       POSTGRES_PASSWORD: mypass
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U myuser -d myspringboot"]
-      interval: 10s
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
 
 volumes:
   gradle-cache:
   build:
   dotgradle:
-  pgdata:
+  postgres-data:
+  node-modules:
